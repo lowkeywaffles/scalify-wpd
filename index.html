@@ -286,6 +286,7 @@ main{position:relative;z-index:1}
 .ig-grid a:hover img{transform:scale(1.04)}
 .rm .ig-grid img{transition:none}.rm .ig-grid a:hover img{transform:none}
 </style>
+<link rel="stylesheet" href="/studio.css">
 </head>
 <body>
 <div class="progress" aria-hidden="true"></div>
@@ -310,10 +311,45 @@ SCALIFY <small>WPD</small></a>
 </header>
 <main id="main">
 <div class="hero" id="top"><div class="glow" aria-hidden="true"></div><div class="hero-orbit" aria-hidden="true"><svg class="hero-mark" aria-hidden="true" viewBox="0 0 48 48"><rect x="2" y="2" width="44" height="44" rx="10" stroke-width=".6"/><path pathLength="1" d="M32 15H20a5 5 0 0 0 0 10h8a5 5 0 0 1 0 10H16" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="wrap">
-<span class="eyebrow">Web Production &amp; Design</span>
+<div class="pitch"><span class="eyebrow">Web Production &amp; Design</span>
 <h1><span class="w" style="--i:0">We</span> <span class="w" style="--i:1">design</span> <span class="w" style="--i:2">and</span> <span class="w" style="--i:3">build</span> <span class="w" style="--i:4">the</span> <span class="w" style="--i:5">web.</span></h1>
-<p class="lead">SCALIFY WPD is a small team that designs and builds websites and web apps, and produces social media and media content to go with them.</p>
+<p class="lead">We’re a team in Addis Ababa building websites, apps and the videos that introduce them to the world.</p>
 <a class="btn" href="#contact">Start a project</a> <a class="btn alt" href="#services">See what we do</a>
+</div>
+<div class="showcase" role="region" aria-label="Featured Scalify products" aria-roledescription="carousel">
+  <div class="folio">
+    <a class="proof" href="/products#quoterevive" data-slot="0"  aria-label="Explore QuoteRevive">
+      <span class="proof-head"><b>SCALIFY / 01</b><span>↗</span></span>
+      <img src="/products/img/quoterevive.webp" alt="" width="960" height="540" fetchpriority="high">
+      <span class="proof-title">QuoteRevive</span>
+      <span class="proof-desc">Follow up on quotes</span>
+    </a>
+    <a class="proof" href="/products#brimful" data-slot="1" inert aria-hidden="true" aria-label="Explore Brimful">
+      <span class="proof-head"><b>SCALIFY / 02</b><span>↗</span></span>
+      <img src="/products/img/brimful.webp" alt="" width="960" height="504" fetchpriority="low">
+      <span class="proof-title">Brimful</span>
+      <span class="proof-desc">Save together</span>
+    </a>
+    <a class="proof" href="/products#zero-to-three" data-slot="2" inert aria-hidden="true" aria-label="Explore Zero to Three">
+      <span class="proof-head"><b>SCALIFY / 03</b><span>↗</span></span>
+      <img src="/products/img/zero-to-three.webp" alt="" width="960" height="540" fetchpriority="low">
+      <span class="proof-title">Zero to Three</span>
+      <span class="proof-desc">Find editing clients</span>
+    </a>
+    <a class="proof" href="/products#scope-shield" data-slot="3" inert aria-hidden="true" aria-label="Explore Scope Shield">
+      <span class="proof-head"><b>SCALIFY / 04</b><span>↗</span></span>
+      <img src="/products/img/scope-shield.webp" alt="" width="960" height="540" fetchpriority="low">
+      <span class="proof-title">Scope Shield</span>
+      <span class="proof-desc">Manage revisions</span>
+    </a>
+  </div>
+  <div class="proof-nav" hidden>
+    <button type="button" aria-label="Previous product">←</button>
+    <span class="proof-count">01 / 04</span>
+    <button type="button" aria-label="Next product">→</button>
+    <button class="proof-auto" type="button">Pause</button>
+  </div>
+</div>
 </div></div>
 
 <div class="marquee" aria-hidden="true"><div class="track"><div class="grp" style="display:contents"><span>Web design</span><span>•</span><span>Web development</span><span>•</span><span>Web apps</span><span>•</span><span>Social media</span><span>•</span><span>Media production</span><span>•</span></div><div class="dup"><span>Web design</span><span>•</span><span>Web development</span><span>•</span><span>Web apps</span><span>•</span><span>Social media</span><span>•</span><span>Media production</span><span>•</span></div></div></div>
@@ -442,7 +478,12 @@ SCALIFY <small>WPD</small></a>
 
 <section id="contact" class="alt-bg contact"><div class="wrap">
 <h2>Let’s talk</h2>
-<p class="sub">Email us a short description of your project, or call us. We reply to enquiries by email.</p>
+<p class="sub">Send us a project brief or call our team in Addis Ababa. We’ll reply by email.</p>
+<div class="brief" hidden>
+  <div><h3>What do you need?</h3><p>Choose any that apply, then finish your brief in your email app.</p></div>
+  <div class="needs"><button type="button" aria-pressed="false">Website</button><button type="button" aria-pressed="false">Web app</button><button type="button" aria-pressed="false">Brand design</button><button type="button" aria-pressed="false">Video & reels</button><button type="button" aria-pressed="false">Social content</button></div>
+  <a class="btn" href="mailto:contact@scalifywpd.tech">Draft project email ↗</a>
+</div>
 <p><a class="mail" href="mailto:contact@scalifywpd.tech">contact@scalifywpd.tech</a></p>
 <p>Phone: <a href="tel:+251969803580">0969803580</a> · <a href="tel:+251913576984">+251 913 576 984</a></p>
 <p>Social: <a href="https://www.tiktok.com/@scalifywpd" rel="noopener noreferrer">TikTok @scalifywpd</a> · <a href="https://www.instagram.com/scalifywpd" rel="noopener noreferrer">Instagram @scalifywpd</a></p>
@@ -719,5 +760,6 @@ s.hidden=false;
 }).catch(function(){});
 })();
 </script>
+<script src="/studio.js"></script>
 </body>
 </html>
