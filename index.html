@@ -29,7 +29,16 @@ document.documentElement.classList.add(motion === 'on' || (motion !== 'off' && !
 :root{--bg:#F4F3EE;--ink:#0E0F12;--muted:#4A4F59;--line:#C9C7BD;--card-line:var(--line);--card:#FFFFFF;--section:var(--card);--nav-hover:var(--line);color-scheme:light;--accent:#C6FF3D;--on-accent:#0E0F12;--btn-bg:#0E0F12;--btn-fg:#C6FF3D;--focus:#0B5FFF;--grid:rgba(14,15,18,.07);
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E0F12;--ink:#F4F3EE;--muted:#A8ADB7;--line:#404550;--card-line:#717785;--card:#1B1E26;--section:#14161C;--nav-hover:#303541;color-scheme:dark;--btn-bg:#C6FF3D;--btn-fg:#0E0F12;--focus:#7FB0FF;--grid:rgba(244,243,238,.06)}}
-:root[data-theme="dark"]{--bg:#0E0F12;--ink:#F4F3EE;--muted:#A8ADB7;--line:#404550;--card-line:#717785;--card:#1B1E26;--section:#14161C;--nav-hover:#303541;color-scheme:dark;--btn-bg:#C6FF3D;--btn-fg:#0E0F12;--focus:#7FB0FF;--grid:rgba(244,243,238,.06)}
+/* Keep layered animation surfaces consistent when the page theme changes. */
+:root[data-theme="dark"],
+.mo .folio,
+.m3d .orbit,
+.ccs .cc-caps{--bg:#0E0F12;--ink:#F4F3EE;--muted:#A8ADB7;--line:#404550;--card-line:#717785;--card:#1B1E26;--section:#14161C;--nav-hover:#303541;color-scheme:dark;--btn-bg:#C6FF3D;--btn-fg:#0E0F12;--focus:#7FB0FF;--grid:rgba(244,243,238,.06)}
+.m3d .orbit{background-color:var(--bg);color:var(--ink)}
+.ccs .cc-caps{color:var(--ink)}
+/* Keep the running progress bar and focus ring legible on cream. */
+.mo .progress{box-shadow:0 1px 0 rgba(14,15,18,.42)}
+.mo .folio a:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 72px);scroll-behavior:smooth}
 html.rm{scroll-behavior:auto}
 *,*::before,*::after{box-sizing:border-box}
