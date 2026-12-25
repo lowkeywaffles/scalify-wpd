@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head>
+<head><meta name="color-scheme" content="dark">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Scalify WPD Products | QuoteRevive, Brimful &amp; Freelance Tools</title>
@@ -15,16 +15,13 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <script>
-try { const t = localStorage.getItem('scalify-theme'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch {}
 // Motion: the choice made with the homepage's Animations button wins; otherwise follow the OS "reduce motion" setting.
 let motion = null;
 try { motion = localStorage.getItem('scalify-motion'); } catch {}
 document.documentElement.classList.add(motion === 'on' || (motion !== 'off' && !matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'mo' : 'rm');
 </script>
 <style>
-:root{--bg:#F4F3EE;--ink:#0E0F12;--muted:#4A4F59;--line:#C9C7BD;--card:#FFFFFF;--accent:#C6FF3D;--on-accent:#0E0F12;--btn-bg:#0E0F12;--btn-fg:#C6FF3D;--focus:#0B5FFF;--grid:rgba(14,15,18,.07);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E0F12;--ink:#F4F3EE;--muted:#A8ADB7;--line:#404550;--card:#1B1E26;--btn-bg:#C6FF3D;--btn-fg:#0E0F12;--focus:#7FB0FF;--grid:rgba(244,243,238,.06);color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0E0F12;--ink:#F4F3EE;--muted:#A8ADB7;--line:#404550;--card:#1B1E26;--btn-bg:#C6FF3D;--btn-fg:#0E0F12;--focus:#7FB0FF;--grid:rgba(244,243,238,.06);color-scheme:dark}
+:root{--accent:#C6FF3D;--on-accent:#0E0F12;--bg:#0E0F12;--ink:#F4F3EE;--muted:#A8ADB7;--line:#404550;--card:#1B1E26;--btn-bg:#C6FF3D;--btn-fg:#0E0F12;--focus:#7FB0FF;--grid:rgba(244,243,238,.06);color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box}
 html{padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
