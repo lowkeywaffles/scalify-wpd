@@ -17,7 +17,7 @@
 <script>
 // Motion: the choice made with the homepage's Animations button wins; otherwise follow the OS "reduce motion" setting.
 let motion = null;
-try { motion = localStorage.getItem('scalify-motion'); } catch {}
+try { motion = localStorage.getItem('scalify-motion-v2'); } catch {}
 document.documentElement.classList.add(motion === 'on' || (motion !== 'off' && !matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'mo' : 'rm');
 </script>
 <style>
@@ -105,7 +105,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-betw
 .rm .btn,.rm .card{transition:none}.rm .btn:hover,.rm .card:hover{transform:none}
 </style>
 <link rel="stylesheet" href="/studio.css">
-</head>
+<link rel="stylesheet" href="/kinetic.css"><script defer src="/kinetic.js"></script></head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
 <header><div class="bar">

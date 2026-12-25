@@ -1,0 +1,16 @@
+.mesh-host{position:relative;isolation:isolate}
+.mesh-art{position:absolute;display:block;pointer-events:none;z-index:-1;width:min(46vw,510px);height:auto;aspect-ratio:1;right:0;top:0;opacity:.36}
+.showcase>.mesh-art,.stage>.mesh-art{top:50%;left:50%;transform:translate(-50%,-50%);width:136%;max-width:none;opacity:.88}
+.stage>.mesh-art{width:min(110vw,103vh,1120px);opacity:.8}
+html:not(.m3d) .stage>.mesh-art{display:none}
+.m3d .stage{isolation:auto}
+.stage>.mesh-art{z-index:0}
+.stage>.ring{z-index:1}
+.mo .hero-orbit{opacity:.12}
+.panel .glyph{position:absolute;right:18px;top:14px;width:38px;height:38px;stroke:#c6ff3d;stroke-width:1.5;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.panel.lime .glyph{stroke:#0e0f12}
+.mo .glyph{stroke-dasharray:110;animation:glyph-trace 5s ease infinite}
+@keyframes glyph-trace{0%,100%{stroke-dashoffset:0}65%{stroke-dashoffset:0}82%{stroke-dashoffset:108}}
+.m3d .panel{box-shadow:0 20px 46px #0008,0 5px 0 #34373c}
+.m3d .panel.lime{box-shadow:0 20px 46px #0008,0 5px 0 #739818}
+@media(max-width:680px){.intro>.mesh-art,main>.mesh-art{opacity:.21;width:62vw}.showcase>.mesh-art{width:120%}.m3d .panel{padding:16px;height:max(var(--ph),184px)}.panel h3{font-size:22px}.panel p{font-size:14px;line-height:1.35}.panel .glyph{width:29px;height:29px}}
