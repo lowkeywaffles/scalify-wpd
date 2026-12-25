@@ -1,0 +1,1 @@
+window.__ccScroll=!!(window.gsap&&window.ScrollTrigger&&document.documentElement.classList.contains('mo'));
