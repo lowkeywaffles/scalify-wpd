@@ -31,14 +31,21 @@
       const page=stage?host.closest('.orbit'):host
       const b=page.getBoundingClientRect()
       const progress=active?(stage?clamp(-b.top/Math.max(1,b.height-innerHeight)):clamp((innerHeight-b.top)/(innerHeight+b.height))):0
+      // Blend neighboring silhouettes as each of the six services comes forward.
+      const phase=stage?progress*5:0
+      const from=Math.floor(phase), mix=(1-Math.cos(Math.PI*(phase-from)))/2
+      const lobes=[3,5,2,4,6,3,3]
+      function wave(u){
+        const p=u*lobes[from]+a*2, q=u*lobes[from+1]+a*2
+        return [.64+.075*((1-mix)*Math.cos(p)+mix*Math.cos(q)),.19*((1-mix)*Math.sin(p)+mix*Math.sin(q))]
+      }
       const a=clock*.00028+progress*(stage?tau:3)+px*.24
       const tilt=.72+.38*Math.sin(a)+py*.22
       const ct=Math.cos(tilt),st=Math.sin(tilt)
       const bands=innerWidth<680?42:76
       ctx.lineWidth=2.4/size
       for(let i=0;i<bands;i++){
-        const u=i*tau/bands, v=u*3+a*2
-        const r=.64+.07*Math.cos(v), z0=.19*Math.sin(v)
+        const u=i*tau/bands, [r,z0]=wave(u)
         const cu=Math.cos(u+a*.46),su=Math.sin(u+a*.46)
         const light=(1+Math.cos(u*2-a*3))/2
         ctx.strokeStyle=i%9===0?'rgba(244,243,238,.75)':'rgba(198,255,61,'+(.14+.76*light)+')'
@@ -51,8 +58,39 @@
           ctx.lineTo(k*x,k*(y*ct-z*st))
         }
         ctx.closePath();ctx.stroke()
-        if(i%9===0){ctx.fillStyle='#c6ff3d';ctx.beginPath();ctx.arc(r*cu,(r*su*ct-z0*st),.009,0,tau);ctx.fill()}
       }
+      if(!stage&&!el.matches('.showcase'))return
+      // Follow the outer winding with a tapered trail and a four-point glint.
+      function point(u){
+        const [r,z]=wave(u),x=(r+.19)*Math.cos(u+a*.46),y=(r+.19)*Math.sin(u+a*.46)
+        const k=3.8/(4-y*st-z*ct)
+        return [k*x,k*(y*ct-z*st)]
+      }
+      ctx.save()
+      ctx.globalCompositeOperation='lighter'
+      for(let j=0;j<2;j++){
+        const head=clock*.00054+progress*tau+j*Math.PI
+        let prev=point(head-.84)
+        for(let k=1;k<=36;k++){
+          const p=point(head-.84*(1-k/36))
+          ctx.beginPath();ctx.moveTo(...prev);ctx.lineTo(...p)
+          ctx.lineWidth=(1+3*k/36)/size
+          ctx.strokeStyle='rgba(198,255,61,'+Math.pow(k/36,2)+')'
+          ctx.stroke();prev=p
+        }
+        ctx.save();ctx.translate(...prev)
+        const glow=ctx.createRadialGradient(0,0,0,0,0,.095)
+        glow.addColorStop(0,'#efffbf');glow.addColorStop(.17,'#bdff3988');glow.addColorStop(1,'#aaff0000')
+        ctx.fillStyle=glow;ctx.fillRect(-.1,-.1,.2,.2)
+        ctx.rotate(.3+head*.25);ctx.fillStyle='#fff'
+        ctx.beginPath()
+        for(let k=0;k<8;k++){
+          const d=k%2?.006:k%4?.032:.058
+          ctx.lineTo(d*Math.cos(k*tau/8),d*Math.sin(k*tau/8))
+        }
+        ctx.closePath();ctx.fill();ctx.restore()
+      }
+      ctx.restore()
     }
     scenes.push({canvas,draw,visible:true})
   }

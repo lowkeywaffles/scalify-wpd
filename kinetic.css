@@ -14,3 +14,11 @@ html:not(.m3d) .stage>.mesh-art{display:none}
 .m3d .panel{box-shadow:0 20px 46px #0008,0 5px 0 #34373c}
 .m3d .panel.lime{box-shadow:0 20px 46px #0008,0 5px 0 #739818}
 @media(max-width:680px){.intro>.mesh-art,main>.mesh-art{opacity:.21;width:62vw}.showcase>.mesh-art{width:120%}.m3d .panel{padding:16px;height:max(var(--ph),184px)}.panel h3{font-size:22px}.panel p{font-size:14px;line-height:1.35}.panel .glyph{width:29px;height:29px}}
+/* A soft pool of light and six notches for the service sequence. */
+.m3d .orbit-sticky{background:radial-gradient(ellipse at 50% 56%,#c6ff3d0c,transparent 55%)}
+.m3d .stage>.mesh-art{mask-image:linear-gradient(transparent,#000 23% 78%,transparent)}
+.m3d .panel{background-image:linear-gradient(135deg,#ffffff14,transparent 52%);border-color:#ffffff35}
+.m3d .panel.lime{background-image:linear-gradient(135deg,#edffac75,transparent 62%);border-color:#e0ff8b}
+.m3d .orbit-meta .on{color:#c6ff3d}
+.m3d .orbit-meta .bar3{height:4px;width:min(44vw,210px);mask-image:repeating-linear-gradient(90deg,#000 0 calc(100% / 6 - 4px),transparent calc(100% / 6 - 4px) calc(100% / 6))}
+.m3d .orbit-meta .bar3 i{background:#c6ff3d;transform:scaleX(calc((1 + 5 * var(--op,0)) / 6))}
