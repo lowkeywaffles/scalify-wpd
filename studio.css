@@ -10,7 +10,7 @@
 .proof[data-slot="0"]{z-index:4}
 .proof[data-slot="1"]{z-index:3;transform:translate(3%,-3%) rotate(5deg);background:#c6ff3d}
 .proof[data-slot="2"]{z-index:2;transform:translate(-3%,-4%) rotate(-7deg);background:#25272a}
-.proof[data-slot="3"]{opacity:0;transform:translateY(-6%) scale(.9)}
+.proof[data-slot="3"],.proof[data-slot="4"]{opacity:0;transform:translateY(-6%) scale(.9)}
 .proof:not([data-slot="0"]){pointer-events:none}
 .proof:not([data-slot="0"])>*{opacity:0}
 .proof img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;border-radius:2cqw;background:#0e0f12;pointer-events:none}

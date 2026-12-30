@@ -27,7 +27,7 @@
       card.setAttribute('aria-hidden', String(slot !== 0))
     })
     counter.setAttribute('aria-live', manual ? 'polite' : 'off')
-    counter.textContent = String(current + 1).padStart(2, '0') + ' / 04'
+    counter.textContent = String(current + 1).padStart(2, '0') + ' / ' + String(cards.length).padStart(2, '0')
     counter.setAttribute('aria-label', cards[current].getAttribute('aria-label'))
     schedule()
   }

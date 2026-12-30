@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" font-family="Arial,sans-serif" fill="#101110">
+<rect width="960" height="540" fill="#181a18"/>
+<g transform="translate(480 275) rotate(-9)">
+<rect x="-264" y="-162" width="528" height="324" rx="34" fill="#090909" stroke="#555"/>
+<g transform="rotate(15)"><rect x="-264" y="-162" width="528" height="324" rx="34" fill="#c1ff38"/>
+<text x="-202" y="-79" font-size="66" font-weight="bold" letter-spacing="-4">degmo.</text>
+<text x="199" y="-85" font-size="18" text-anchor="end" letter-spacing="2">COFFEE / 07</text>
+<g transform="translate(-159 -9)"><circle r="36" fill="#101110" stroke="#101110" stroke-width="2" stroke-dasharray="5 3"/><path d="M-15 0l10 10 20-22" stroke="#c1ff38" stroke-width="6" fill="none"/></g>
+<g transform="translate(-53 -9)"><circle r="36" fill="#101110" stroke="#101110" stroke-width="2" stroke-dasharray="5 3"/><path d="M-15 0l10 10 20-22" stroke="#c1ff38" stroke-width="6" fill="none"/></g>
+<g transform="translate(53 -9)"><circle r="36" fill="#101110" stroke="#101110" stroke-width="2" stroke-dasharray="5 3"/><path d="M-15 0l10 10 20-22" stroke="#c1ff38" stroke-width="6" fill="none"/></g>
+<g transform="translate(159 -9)"><circle r="36" fill="#101110" stroke="#101110" stroke-width="2" stroke-dasharray="5 3"/><path d="M-15 0l10 10 20-22" stroke="#c1ff38" stroke-width="6" fill="none"/></g>
+<g transform="translate(-159 81)"><circle r="36" fill="#101110" stroke="#101110" stroke-width="2" stroke-dasharray="5 3"/><path d="M-15 0l10 10 20-22" stroke="#c1ff38" stroke-width="6" fill="none"/></g>
+<g transform="translate(-53 81)"><circle r="36" fill="#101110" stroke="#101110" stroke-width="2" stroke-dasharray="5 3"/><path d="M-15 0l10 10 20-22" stroke="#c1ff38" stroke-width="6" fill="none"/></g>
+<g transform="translate(53 81)"><circle r="36" fill="#101110" stroke="#101110" stroke-width="2" stroke-dasharray="5 3"/><path d="M-15 0l10 10 20-22" stroke="#c1ff38" stroke-width="6" fill="none"/></g>
+<g transform="translate(159 81)"><circle r="36" fill="none" stroke="#101110" stroke-width="2" stroke-dasharray="5 3"/><text text-anchor="middle" y="10" font-size="29">8</text></g>
+</g></g></svg>
