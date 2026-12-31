@@ -277,3 +277,52 @@ test("instagram: hidden without a token, then serves only our own posts and thei
   assert.equal((await run("../api/instagram.js", req({ query: { img: "999" } }))).statusCode, 404, "not one of our posts");
   assert.equal(calls.filter((c) => c.url.includes("graph.facebook.com")).length, 1, "list cached");
 });
+
+const paid = (overrides={}) => ({
+  account_id:"biz_sCSqNQY6t26aFx", product_id:"prod_zero", status:"paid", id:"pay_new",
+  paid_at:new Date().toISOString(), total:{amount:"19.00",currency:"usd"}, ...overrides
+});
+test("account sales include each product, and reject other accounts, unpaid and zero payments",async()=>{
+  const {sale}=await import("../api/_lib/sales.js");
+  for (const [id,title,key] of [["zero","Zero to Three","zero-to-three"],["ss","Scope Shield Pro","scope-shield"],["deg","Degmo","degmo"],["x","Unexpected","other"]]){
+    on("GET",new RegExp("/products/prod_"+id+"$"),{json:{title}});
+    assert.equal((await sale(paid({product_id:"prod_"+id}))).product,key);
+  }
+  assert.equal((await sale(paid({product_id:"prod_brim"}))).product,"brimful");
+  assert.equal((await sale(paid({product_id:"prod_AOn93RN2TsMSs"}))).product,"quoterevive");
+  for (const o of [{account_id:"biz_other"},{status:"open"},{total:{amount:0,currency:"usd"}}]) assert.equal(await sale(paid(o)),null);
+  assert.equal((await sale(paid({refunded_at:"today"}))).status,"refunded");
+});
+test("duplicate webhook deliveries send one verified alert and never grant Brimful access",async()=>{
+  const seen=new Set();
+  on("GET",/payments\/pay_new/,{json:paid({product_id:"prod_AOn93RN2TsMSs",user:{name:"PRIVATE"}})});
+  on("GET",/ops_settings/,{json:[{value:{chat_id:42}}]});
+  on("POST",/ops_settings/,(_,init)=>{const k=JSON.parse(init.body).key;const exists=seen.has(k);seen.add(k);return {json:exists?[]:[{key:k}]};});
+  on("POST",/sendMessage/,{json:{ok:true}});
+  for(let i=0;i<2;i++)assert.equal((await run("../api/hooks/whop.js",req({method:"POST",body:{type:"payment.succeeded",data:{id:"pay_new",total:999}}}))).statusCode,200);
+  const messages=calls.filter(c=>c.url.includes("sendMessage"));
+  assert.equal(messages.length,1);
+  assert.match(messages[0].body.text,/QuoteRevive.*\nUSD 19/);
+  assert.doesNotMatch(messages[0].body.text,/999|PRIVATE|pay_new/);
+  assert.ok(!calls.some(c=>c.url.includes('store_orders')));
+});
+test("Telegram failure releases the private claim and refunded sales never notify",async()=>{
+  const {sale,alertSale}=await import("../api/_lib/sales.js");
+  on("POST",/ops_settings/,{json:[{}]});
+  on("POST",/sendMessage/,{status:502,json:{ok:false}});
+  on("DELETE",/ops_settings/,{status:204});
+  assert.equal(await alertSale(await sale(paid({refunded_at:"today"})),{chat_id:42}),"skip");
+  assert.equal(await alertSale(await sale(paid()),{chat_id:42}),"failed");
+  assert.ok(calls.some(c=>c.method==="DELETE"&&c.url.includes("key=eq.sale_")));
+});
+test("authenticated sync paginates, deduplicates receipts and doesn't expose payer data",async()=>{
+  on("GET",/auth\/v1\/user/,{json:{email:"boss@example.com",email_confirmed_at:"x"}});
+  on("GET",/payments\?.*after=more/,{json:{data:[paid(),paid({id:"pay_again",user:{email:"private@sample.com"}})]}});
+  on("GET",/payments\?account_id=/,{json:{data:[paid()],page_info:{has_next_page:true,end_cursor:"more"}}});
+  on("GET",/ops_settings/,{json:[]});
+  const r=await run("../api/admin/payments.js",req({method:"POST",headers:{...SELF,cookie:"__Host-sc_at=operator"},body:{action:"sync-sales"}}));
+  assert.equal(r.statusCode,200);
+  assert.equal(r.json.sales.length,2);
+  assert.equal(r.json.alerts,"unlinked");
+  assert.doesNotMatch(JSON.stringify(r.json),/private@/);
+});

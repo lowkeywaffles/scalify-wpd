@@ -1,4 +1,5 @@
 // Shared order logic: confirming card payments with Whop (never trusting a webhook body on its own).
+import { alertSale, sale } from "./sales.js";
 import { db } from "./db.js";
 import { UUID } from "./http.js";
 import { STORE_PRODUCTS } from "./products.js";
@@ -17,8 +18,8 @@ async function approveCard(order, payId) {
 }
 
 /** Re-reads one Whop payment and applies it to the order it was made for (payment.succeeded / refunds). */
-export async function applyWhopPayment(payId) {
-  const p = await getPayment(payId);
+export async function applyWhopPayment(payId, verified) {
+  const p = verified ?? await getPayment(payId);
   if (!p.ok) return "retry";
   const pay = p.data;
   const product = STORE_PRODUCTS.brimful;
@@ -58,7 +59,11 @@ export async function recheckCardOrder(order) {
   if (!match) return order.status;
   // The list view may be partial: confirm with the full payment record.
   const full = await getPayment(match.id);
-  if (full.ok && paymentUnlocks(full.data, product.whopProduct(), order.id)) return approveCard(order, full.data.id);
+  if (full.ok && paymentUnlocks(full.data, product.whopProduct(), order.id)) {
+    const status = await approveCard(order, full.data.id);
+    if (status === "approved") await sale(full.data).then(row => alertSale(row)).catch(() => {});
+    return status;
+  }
   return order.status;
 }
 

@@ -43,14 +43,14 @@ export async function announceNew() {
   const now = new Date().toISOString();
   let sent = 0;
   const lines = [];
-  // Brimful and other account-free products: birr orders waiting for review, and card orders that went through.
-  const so = await db(`store_orders?select=id,product,method,amount_etb,amount_usd,status&notified_at=is.null&created_at=gte.${since}&or=(and(method.neq.whop,status.eq.pending),and(method.eq.whop,status.eq.approved))&limit=20`);
+  // Brimful and other account-free products: birr orders waiting for review, with card alerts handled by sales.js.
+  const so = await db(`store_orders?select=id,product,method,amount_etb,amount_usd,status&notified_at=is.null&created_at=gte.${since}&method=neq.whop&status=eq.pending&limit=20`);
   for (const o of so.ok ? so.data : []) {
     const claim = await db(`store_orders?id=eq.${o.id}&notified_at=is.null`, { method: "PATCH", body: { notified_at: now }, prefer: "return=representation" });
     if (!claim.ok || !claim.data?.length) continue;
     claimed.store_orders.push(o.id);
     const name = STORE_PRODUCTS[o.product]?.name ?? o.product;
-    lines.push(o.method === "whop" ? `✅ Card payment: ${name}, ${money(o)} (unlocked automatically)` : `🟡 Check payment: ${name}, ${money(o)} by ${METHOD_LABEL[o.method]}`);
+    lines.push(`🟡 Check payment: ${name}, ${money(o)} by ${METHOD_LABEL[o.method]}`);
   }
   // QuoteRevive birr payments waiting for review.
   const mp = await db(`manual_payments?select=id,method,amount_etb,promo_code&status=eq.pending&notified_at=is.null&created_at=gte.${since}&limit=20`);

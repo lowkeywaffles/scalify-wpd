@@ -1,4 +1,6 @@
 // Operator-only. GET: every payment for every product. POST {kind, id, action, note}: approve / reject / refund.
+import { syncSales } from "../_lib/sales.js";
+import { announceNew } from "../_lib/notify.js";
 import { currentOperator } from "../_lib/auth.js";
 import { db } from "../_lib/db.js";
 import { body, handler, send, sameOrigin, UUID } from "../_lib/http.js";
@@ -44,6 +46,13 @@ export default handler(["GET", "POST"], async (req, res) => {
   if (!sameOrigin(req)) return send(res, 403, { error: "Not allowed" });
   const b = await body(req);
   const { kind, id, action } = b ?? {};
+  if (action === "sync-sales") {
+    const [result, manual] = await Promise.all([
+      syncSales().catch(() => ({ sales: [], sync: "unavailable" })),
+      announceNew().catch(() => null),
+    ]);
+    return send(res, 200, { ...result, manual });
+  }
   const note = typeof b?.note === "string" ? b.note.trim() : "";
   if (!UUID.test(String(id)) || !["approve", "reject", "refund"].includes(action)) return send(res, 400, { error: "Invalid request." });
   if (action === "reject" && (note.length < 3 || note.length > 300)) return send(res, 400, { error: "Write a short reason the buyer will see (3–300 characters)." });

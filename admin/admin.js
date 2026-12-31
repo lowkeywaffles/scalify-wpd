@@ -47,6 +47,7 @@ async function api(path, init = {}) {
 
 /* ---------- sign in ---------- */
 function showLogin() {
+  session++; sales = []; data = null;
   $("#app").hidden = true; $("#signout").hidden = true; $("#me").textContent = "";
   $("#login").hidden = false;
   stopAuto();
@@ -79,10 +80,12 @@ $("#resend").addEventListener("click", requestCode);
 $("#signout").addEventListener("click", async () => { await api("/api/admin/session", { method: "DELETE" }); showLogin(); toast("Signed out."); });
 
 /* ---------- data ---------- */
+let sales = [], session = 0;
 let data = null, filter = "all", autoT = null;
 const stopAuto = () => { clearInterval(autoT); autoT = null; };
 
 function start(email) {
+  session++; sales = [];
   $("#login").hidden = true; $("#app").hidden = false; $("#signout").hidden = false;
   $("#me").textContent = email;
   load(); loadTelegram();
@@ -91,20 +94,46 @@ function start(email) {
 }
 
 async function load(quiet = false) {
+  const current = session;
   const r = await api("/api/admin/payments");
+  if (session !== current) return;
   if (!r.ok) { if (r.status !== 401) toast(r.body.error || "Couldn't load payments.", true); return; }
   data = r.body;
   if (!quiet) $("#me").textContent = data.me;
   render();
+  const result = await api("/api/admin/payments", {method:"POST", body:JSON.stringify({action:"sync-sales"})});
+  if (session !== current) return;
+  const state = result.body.sync;
+  const ok = result.ok && ["ok","limited"].includes(state);
+  if (ok) sales = result.body.sales;
+  const notice = !ok ? "Whop sync unavailable. Card history and totals may be incomplete." :
+    state === "limited" ? "Showing the latest 500 Whop transactions." :
+    "Whop synced · " + when(new Date().toISOString());
+  $("#sync-status").textContent = notice + (result.body.alerts === "failed" || result.body.manual === null ?
+    " Some alerts failed. Refresh to retry." : result.body.alerts === "unlinked" ? " Link Telegram above to receive alerts." : "");
+  render();
+  return ok;
 }
-$("#refresh").addEventListener("click", () => load().then(() => toast("Up to date.")));
+$("#refresh").addEventListener("click", () => load().then(ok => toast(ok ? "Up to date." : "Check the sync status.", !ok)));
 
 function rows() {
   const q = (data?.quoterevive ?? []).map((r) => ({ ...r, kind: "quoterevive", key: "quoterevive", name: r.product, sub: r.workspace }));
   const s = (data?.store ?? []).map((r) => ({ ...r, kind: "store", key: r.product, name: r.product_name, sub: null }));
-  return [...q, ...s];
+  const byReceipt = new Map(sales.map(x => [x.id, x]));
+  for (const row of s) {
+    if (row.method !== "whop") continue;
+    const verified = byReceipt.get(row.reference);
+    if (!verified) continue;
+    byReceipt.delete(row.reference);
+    // Preserve actual store order ID and the existing refund path.
+    Object.assign(row, {amount_usd:verified.amount_usd, amount_etb:verified.amount_etb,
+      currency:verified.currency, amount:verified.amount, paid_at:verified.created_at});
+    if (verified.status !== "approved") row.status = verified.status;
+  }
+  return [...q, ...s, ...Array.from(byReceipt.values(), x => ({...x,
+    kind:"whop", key:x.product, name:x.product_name, sub:null}))];
 }
-const amount = (r) => (r.method === "comp" ? "Free (complimentary)" : r.amount_usd != null ? USD(r.amount_usd) : ETB(r.amount_etb));
+const amount = (r) => r.currency ? new Intl.NumberFormat("en-US", {style:"currency",currency:r.currency}).format(r.amount) : (r.method === "comp" ? "Free (complimentary)" : r.amount_usd != null ? USD(r.amount_usd) : ETB(r.amount_etb));
 
 function render() {
   const all = rows();
@@ -117,8 +146,9 @@ function render() {
   $("#setup").hidden = todo.length === 0;
 
   // stats (this calendar month, Addis Ababa time is close enough for a summary)
-  const month = new Date().toISOString().slice(0, 7);
-  const paid = all.filter((r) => r.status === "approved" && (r.reviewed_at || r.created_at).slice(0, 7) === month);
+  const monthOf = date => new Date(Date.parse(date) + 10800000).toISOString().slice(0, 7);
+  const month = monthOf(new Date().toISOString());
+  const paid = all.filter((r) => r.status === "approved" && monthOf(r.paid_at || r.reviewed_at || r.created_at) === month);
   const etb = paid.reduce((n, r) => n + (r.amount_etb != null ? Number(r.amount_etb) : 0), 0);
   const usd = paid.reduce((n, r) => n + (r.amount_usd != null ? Number(r.amount_usd) : 0), 0);
   $("#stats").replaceChildren(
@@ -130,7 +160,7 @@ function render() {
 
   $("#wait-n").textContent = String(waiting.length);
   $("#waiting").replaceChildren(...(waiting.length ? waiting.map(card) : [h("p", { class: "empty" }, "Nothing to check right now.")]));
-  $("#done").replaceChildren(...(done.length ? done.slice(0, 120).map(card) : [h("p", { class: "empty" }, "No history yet.")]));
+  $("#done").replaceChildren(...(done.length ? done.map(card) : [h("p", { class: "empty" }, filter === "degmo" ? "Degmo is in preview. No live checkout yet." : "No history yet.")]));
   document.title = waiting.length ? `(${waiting.length}) Payments admin · SCALIFY WPD` : "Payments admin · SCALIFY WPD";
 }
 
@@ -158,6 +188,8 @@ function card(r) {
       h("div", { class: "reason" }, h("label", { for: `${id}-why` }, "Reason the buyer will see"), reason),
       h("button", { class: "btn ghost", type: "button", onclick: (e) => review(e.currentTarget, r, "reject", reason) }, "Not received"),
     );
+  } else if (r.kind === "whop") {
+    acts.append(h("span", {class:"muted small"}, "Manage this payment in Whop."));
   } else if (r.status === "approved") {
     acts.append(h("button", { class: "btn danger", type: "button", onclick: (e) => review(e.currentTarget, r, "refund") }, r.method === "whop" ? "Refund on Whop" : "Mark refunded"));
   }
@@ -205,7 +237,13 @@ async function loadTelegram() {
   }
   if (t.linked) {
     box.replaceChildren(
-      h("p", {}, `Alerts are on${t.bot ? ` (bot @${t.bot})` : ""}${t.linked_by ? `, linked by ${t.linked_by}` : ""}.`),
+      h("p", {class:"muted small"}, !t.bot ? "Bot check failed. Verify your Telegram token." :
+        t.hook === "enabled" ? "Whop payment webhook enabled · Daily backup sync" :
+        t.hook === "failing" ? "Whop reports delivery failures. Check your webhook." :
+        t.hook === "missing" ? "Check Whop → Webhooks. Send payment.succeeded to https://www.scalifywpd.tech/api/hooks/whop" :
+        "Instant alerts unverified. Recent payments also sync on refresh and daily."),
+      h("p", {class:"muted small"}, "Whop purchases and renewals · Telebirr and Abyssinia submissions for review"),
+      h("p", {}, `Private chat linked${t.bot ? ` (bot @${t.bot})` : ""}${t.linked_by ? `, linked by ${t.linked_by}` : ""}.`),
       h("div", { class: "acts" },
         h("button", { class: "btn ghost", type: "button", onclick: () => tg("test") }, "Send a test alert"),
         h("button", { class: "btn danger", type: "button", onclick: () => tg("unlink").then(loadTelegram) }, "Turn alerts off")));
@@ -227,7 +265,7 @@ async function startLink() {
     h("p", { class: "muted small" }, "Or send this message to the bot yourself:"),
     h("p", { class: "code mono" }, `/start ${r.body.code}`),
     h("p", {}, "2. Then come back and press:"),
-    h("button", { class: "btn", type: "button", onclick: async () => { const f = await tg("finish"); if (f.ok) loadTelegram(); } }, "I pressed Start"),
+    h("button", { class: "btn", type: "button", onclick: async () => { const f = await tg("finish"); if (f.ok) { loadTelegram(); load(true); } } }, "I pressed Start"),
     h("p", { class: "muted small" }, "The code works for 15 minutes."));
 }
 

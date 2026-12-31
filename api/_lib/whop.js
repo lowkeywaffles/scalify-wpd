@@ -46,3 +46,21 @@ export async function takeOnePromoSpot(id) {
 export function paymentUnlocks(pay, productId, key) {
   return Boolean(pay && pay.product_id === productId && pay.status === "paid" && !pay.refunded_at && pay.metadata && pay.metadata.brimful_key === key);
 }
+
+export const readProduct = id => whop('/products/' + encodeURIComponent(id));
+export const listSales = (after) => {
+  const q = new URLSearchParams({ account_id: whopAccount(), first: '100' });
+  if (after) q.set('after', after);
+  return whop('/payments?' + q);
+};
+
+// Never return provider webhook credentials or URLs to the client.
+export async function paymentHookState() {
+  if (!process.env.WHOP_API_KEY) return 'unknown';
+  const r = await whop('/webhooks?account_id=' + encodeURIComponent(whopAccount()));
+  if (!r.ok || !Array.isArray(r.data?.data)) return 'unknown';
+  const hook = r.data.data.find(h => h.enabled && h.resource_id === whopAccount()
+    && h.events?.includes('payment.succeeded')
+    && /^https:\/\/(?:www\.scalifywpd\.tech|scalify-wpd\.vercel\.app)\/api\/hooks\/whop\/?$/.test(h.url));
+  return hook ? (hook.failing_since ? 'failing' : 'enabled') : 'missing';
+}

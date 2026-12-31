@@ -4,6 +4,7 @@
 //   * shared jars with no activity for 400 days (the app says so when you create or join one)
 //   * birr orders we marked "not received" more than 180 days ago (kept that long in case of a dispute)
 // It also sends any payment alerts that were missed.
+import { syncSales } from "../_lib/sales.js";
 import { db } from "../_lib/db.js";
 import { handler, send } from "../_lib/http.js";
 import { announceNew } from "../_lib/notify.js";
@@ -18,6 +19,7 @@ export default handler(["GET"], async (req, res) => {
   out.old_backups = await del(`brimful_backups?updated_at=lt.${ago(400)}`);
   out.old_rejected = await del(`store_orders?status=eq.rejected&reviewed_at=lt.${ago(180)}`);
   out.old_shared_jars = await del(`shared_jars?updated_at=lt.${ago(400)}`); // deposits and members go with them (cascade)
+  out.whop = await syncSales().then(({sync,alerts}) => ({sync,alerts})).catch(() => "error");
   out.alerts = await announceNew().catch(() => "error");
   console.log(`[cron] ${JSON.stringify(out)}`);
   return send(res, 200, { ok: true, ...out });

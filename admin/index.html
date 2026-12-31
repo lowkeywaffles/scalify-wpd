@@ -8,7 +8,7 @@
 <title>Payments admin · SCALIFY WPD</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="/admin/admin.css">
-<script type="module" src="/admin/admin.js"></script>
+<script type="module" src="/admin/admin.js?v=payments2"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -46,6 +46,10 @@
       <ul id="setup-list"></ul>
     </section>
 
+    <section id="tg" class="card" aria-labelledby="tg-h">
+      <h2 id="tg-h">Telegram alerts</h2>
+      <div id="tg-body"><p class="muted">Loading…</p></div>
+    </section>
     <div class="stats" id="stats" aria-live="polite"></div>
 
     <section aria-labelledby="wait-h">
@@ -63,14 +67,16 @@
         <button type="button" class="chip" data-f="all" aria-pressed="true">All</button>
         <button type="button" class="chip" data-f="quoterevive" aria-pressed="false">QuoteRevive</button>
         <button type="button" class="chip" data-f="brimful" aria-pressed="false">Brimful</button>
+        <button type="button" class="chip" data-f="zero-to-three" aria-pressed="false">Zero to Three</button>
+        <button type="button" class="chip" data-f="scope-shield" aria-pressed="false">Scope Shield</button>
+        <button type="button" class="chip" data-f="degmo" aria-pressed="false">Degmo · Preview</button>
+        <button type="button" class="chip" data-f="other" aria-pressed="false">Other Whop</button>
       </div>
+      <p class="muted small" role="status" id="sync-status">Checking Whop sales…</p>
       <div id="done" class="list"></div>
     </section>
 
-    <section id="tg" class="card" aria-labelledby="tg-h">
-      <h2 id="tg-h">Telegram alerts</h2>
-      <div id="tg-body"><p class="muted">Loading…</p></div>
-    </section>
+
   </div>
   <p id="toast" class="toast" role="status" aria-live="polite"></p>
 </main>
