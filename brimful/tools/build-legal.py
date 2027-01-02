@@ -6,7 +6,9 @@ DRAFT = '<p class="draft"><strong>Plain-language draft.</strong> We wrote this t
 PAGES = {
 "privacy": ("Privacy Policy", """
 <h2>The short version</h2>
-<p>Brimful is built so that we know almost nothing about you. Your jars, amounts, notes and history are stored <strong>on your own device</strong>. They are never sent to us in a form we can read: if you turn on the optional cloud backup, your device locks (encrypts) the copy with your recovery code before it is uploaded, and we can't open it. There are no accounts, no analytics, no advertising and no tracking.</p>
+<p>Brimful is built so that we know almost nothing about you. Your jars, amounts, notes and history are stored <strong>on your own device</strong>. They are never sent to us in a form we can read: if you turn on the optional cloud backup, your device locks (encrypts) the copy with your recovery code before it is uploaded, and we can't open it. You do not need an account. We use no advertising.</p>
+<h2>Website statistics</h2>
+<p>We use <a href="https://vercel.com/docs/analytics/privacy-policy">Vercel Web Analytics</a> to count visits to the homepage and app and see which sites refer visitors. Vercel processes technical request information to estimate unique visitors and report approximate country, device and browser without analytics cookies. We remove query strings and fragments from the page URL and do not include your jars, amounts or notes in analytics.</p>
 <h2>Who we are</h2>
 <p>Brimful is made and run by SCALIFY WPD, a small team based in Bole, Addis Ababa, Ethiopia (operated by an individual; not yet a registered company). Contact: contact@scalifywpd.tech. We are the "controller" of the small amount of personal data described below.</p>
 <h2>What stays on your device</h2>
@@ -28,7 +30,7 @@ PAGES = {
 <h2>Your choices and rights</h2>
 <ul><li><strong>Delete your app data:</strong> Settings → "Delete everything on this device", or clear your browser data.</li><li><strong>Take your data with you:</strong> Settings → "Download a backup".</li><li><strong>Payment records:</strong> email us to ask for a copy, a correction or deletion. We'll answer within 30 days. We may need to keep some records where the law requires it.</li><li>Depending on where you live (for example the EU or UK), you may also have the right to object, to restrict use, and to complain to your data-protection authority.</li></ul>
 <h2>Children</h2>
-<p>Brimful is for people aged 13 and over and is not directed at younger children. The app itself collects no personal data from anyone. To buy Plus you must confirm that you are 18 or older, or that a parent or guardian has agreed. A parent or guardian can ask us for a refund under the <a href="/legal/refund">Refund Policy</a>. If you believe a child under 13 has sent us payment details, email us and we will delete them.</p>
+<p>Brimful is for people aged 13 and over and is not directed at younger children. To buy Plus you must confirm that you are 18 or older, or that a parent or guardian has agreed. A parent or guardian can ask us for a refund under the <a href="/legal/refund">Refund Policy</a>. If you believe a child under 13 has sent us payment details, email us and we will delete them.</p>
 <h2>Security</h2>
 <p>Payment records are stored in a database only our server can read. Cloud backups are encrypted on your device with AES-256 using a key made from your 20-character recovery code; the code never leaves your device, so neither we nor our providers can read a backup, and if you lose the code nobody can recover it. Shared jars are encrypted the same way with a random key that is part of the invite link (after the "#", which browsers don't send to servers). <b>Anyone who has the link can open and join the jar</b>, so share it only with people you trust; the person who made the jar can remove members. If a backup file is shared, the invite keys inside it are shared too, so keep backup files private. Your app data's safety also depends on your device: anyone who can unlock your phone and open your browser can open Brimful.</p>
 <h2>Changes</h2>
@@ -77,7 +79,7 @@ PAGES = {
 """),
 "cookies": ("Storage &amp; Cookies", """
 <h2>No cookies</h2>
-<p>Brimful sets <strong>no cookies</strong> and loads nothing from advertising or analytics companies, so there is no cookie banner to accept or reject. If you pay by card, Whop's checkout page (on whop.com) has its own cookie policy.</p>
+<p>Brimful sets <strong>no cookies</strong>. Vercel Web Analytics counts visits without cookies. See the <a href="/legal/privacy">Privacy Policy</a> for details. If you pay by card, Whop's checkout page (on whop.com) has its own cookie policy.</p>
 <h2>What is stored in your browser</h2>
 <p>To work at all, and to work offline, Brimful keeps the following on your device. All of it is strictly necessary for features you asked for, and none of it is used to track you.</p>
 <div class="tablewrap" tabindex="0" role="region" aria-label="Table, scroll sideways if needed"><table><thead><tr><th>Name</th><th>Type</th><th>Purpose</th><th>Lifetime</th><th>Who can read it</th></tr></thead><tbody>
@@ -129,5 +131,5 @@ HEAD = """<!doctype html>
 out = pathlib.Path(__file__).resolve().parent.parent / "legal"
 out.mkdir(exist_ok=True)
 for slug, (title, body) in PAGES.items():
-    (out / f"{slug}.html").write_text(HEAD.format(title=title, slug=slug, updated=UPDATED, draft=DRAFT, body=body.strip()), encoding="utf-8")
+    (out / f"{slug}.html").write_text(HEAD.format(title=title, slug=slug, updated=("2 January 2027" if slug in ("privacy", "cookies") else UPDATED), draft=DRAFT, body=body.strip()), encoding="utf-8")
 print("built", ", ".join(PAGES))
