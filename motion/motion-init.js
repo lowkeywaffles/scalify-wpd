@@ -2,4 +2,4 @@
 // Motion: the visitor's own choice (header button) wins; otherwise follow the OS "reduce motion" setting.
 let motion = null;
 try { motion = localStorage.getItem('scalify-motion-v2'); } catch {}
-document.documentElement.classList.add(motion === 'on' || (motion !== 'off' && !matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'mo' : 'rm');
+document.documentElement.classList.add(motion === 'off' ? 'rm' : 'mo');

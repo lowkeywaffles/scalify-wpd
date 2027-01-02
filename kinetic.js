@@ -3,7 +3,7 @@
   if(!root.matches('.mo,.rm')){
     let choice
     try{choice=localStorage.getItem('scalify-motion-v2')}catch{}
-    root.classList.add(choice==='on'||(choice!=='off'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)?'mo':'rm')
+    root.classList.add(choice==='off'?'rm':'mo')
   }
   const active=root.classList.contains('mo')
   const tau=2*Math.PI
